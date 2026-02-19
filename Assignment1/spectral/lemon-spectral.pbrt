@@ -1,0 +1,124 @@
+# lemon_spectral.pbrt
+# Spectral rendering test: fluorescent SPD + lemon reflectance (10nm samples)
+
+#LookAt 0 0 5   0 0 0   0 1 0
+LookAt 3 2 6   0 0 0   0 1 0
+Camera "perspective"
+    "float fov" [40]
+
+Film "image"
+    "integer xresolution" [512]
+    "integer yresolution" [512]
+    "string filename" ["lemon_spectral.png"]
+
+Sampler "halton"
+    "integer pixelsamples" [128]
+
+Integrator "path"
+    "integer maxdepth" [5]
+
+WorldBegin
+
+# ------------------------------------------------------------------
+# Light: approximate fluorescent SPD from PBRT book Fig. 5.1(a)
+# Sampled at 10nm intervals from 400nm tso 700nm
+# ------------------------------------------------------------------
+LightSource "distant"
+    "point from" [10 5 5]
+    "point to" [0 0 0]
+    "spectrum L" [
+        400 15
+        410 45
+        420 12
+        430 14
+        440 100
+        450 18
+        460 19
+        470 20
+        480 21
+        490 21
+        500 20
+        510 22
+        520 30
+        530 45
+        540 110
+        550 80
+        560 135
+        570 140
+        580 135
+        590 125
+        600 110
+        610 95
+        620 80
+        630 65
+        640 50
+        650 40
+        660 30
+        670 20
+        680 15
+        690 10
+        700 8
+    ]
+
+# ------------------------------------------------------------------
+# Material: lemon skin (diffuse spectral reflectance) + specular
+# Reflectance approximated from PBRT book Fig. 5.1(b), 10nm samples
+# ------------------------------------------------------------------
+MakeNamedMaterial "lemon"
+    "string type" ["plastic"]
+    "spectrum Kd" [
+        400 0.05
+        410 0.05
+        420 0.05
+        430 0.05
+        440 0.06
+        450 0.07
+        460 0.08
+        470 0.10
+        480 0.12
+        490 0.18
+        500 0.30
+        510 0.40
+        520 0.48
+        530 0.52
+        540 0.55
+        550 0.58
+        560 0.60
+        570 0.62
+        580 0.64
+        590 0.65
+        600 0.66
+        610 0.67
+        620 0.67
+        630 0.66
+        640 0.66
+        650 0.67
+        660 0.64
+        670 0.60
+        680 0.65
+        690 0.70
+        700 0.72
+    ]
+    # Specular: neutral (white) highlight
+    "rgb Ks" [0.08 0.08 0.08]
+    "float roughness" [0.3]
+
+# ------------------------------------------------------------------
+# Simple geometry: a lemon-material sphere on a gray ground plane
+# (Ground helps perception of illumination + specular highlight)
+# ------------------------------------------------------------------
+
+# Ground
+AttributeBegin
+    Material "matte" "rgb Kd" [0.5 0.5 0.5]
+    Translate 0 -1.2 0
+    Shape "disk" "float radius" [10]
+AttributeEnd
+
+# Sphere
+AttributeBegin
+    NamedMaterial "lemon"
+    Shape "sphere" "float radius" [1]
+AttributeEnd
+
+WorldEnd
